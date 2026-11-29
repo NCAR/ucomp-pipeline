@@ -170,6 +170,7 @@ pro ucomp_regression_wrapper, date, config_filename
   fitsverify_location = run->config('externals/fitsverify')
   fitsverify_library = strjoin(run->config('externals/fitsverify_library'), path_sep(/search_path))
   solarnet_location = run->config('externals/solarnet')
+  solarnet_library = strjoin(run->config('externals/solarnet_library'), path_sep(/search_path))
   for r = 0L, n_results - 1L do begin
     filename = filepath(results[r], root=results_dir)
     if (strmatch(filename, '*.fts') || strmatch(filename, '*.fts.gz')) then begin
@@ -193,7 +194,8 @@ pro ucomp_regression_wrapper, date, config_filename
       if (n_elements(solarnet_location) gt 0L) then begin
         mg_log, 'validating FITS file %s against SOLARNET...', results[r], $
                 name=run.logger_name, /info
-        solarnet_cmd = string(solarnet_location, filename, format='%s -q %s')
+        solarnet_cmd = string(solarnet_library, solarnet_location, filename, $
+                              format='LD_LIBRARY_PATH=%s %s -q %s')
         spawn, solarnet_cmd, stdout, stderr, exit_status=n_findings
         if (n_findings gt 0L) then begin
           mg_log, '%d SOLARNET finding(s) found in %s', $
