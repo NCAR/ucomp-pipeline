@@ -8,7 +8,7 @@
 ;
 ; :Params:
 ;   p : in, required, type=fltarr(3)
-;     fits parameters
+;     fit parameters
 ;-
 function ucomp_circ, p
   compile_opt strictarr
