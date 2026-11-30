@@ -75,6 +75,8 @@ function ucomp_find_occulter, data, $
                               remove_post=remove_post
   compile_opt strictarr
 
+  use_circfit =0B
+
   ; set defaults
   _radius_guess = n_elements(radius_guess) eq 0L ? 330.0 : radius_guess
   _post_angle_guess = n_elements(post_angle_guess) eq 0L $
@@ -86,7 +88,7 @@ function ucomp_find_occulter, data, $
   ; number of points (+/-) around radius for determination
   _dradius = n_elements(dradius) eq 0L ? 80.0 : dradius
 
-  ; find limb positions, array of angles (theta) and limb positions (r) is returned
+  ; find limb positions: array of angles and limb positions (r) is returned
   r = ucomp_radial_derivative(data, _radius_guess, _dradius, $
                               angles=angles, $
                               center_guess=center_guess, $
@@ -96,7 +98,7 @@ function ucomp_find_occulter, data, $
   x = reform(points[0, *])
   y = reform(points[1, *])
 
-  ; remove points under the occulter post
+  ; remove inflection points under the occulter post if `REMOVE_POST` is set
   if (keyword_set(remove_post)) then begin
     theta = atan(y - center_guess[1], x - center_guess[0]) * !radeg
     non_post_indices = where(theta lt (_post_angle_guess - _post_angle_gap / 2.0) $
@@ -114,8 +116,8 @@ function ucomp_find_occulter, data, $
     endelse
   endif
 
-  ; elliptical fit is used to determine metrics like the eccentricity of the
-  ; occulter, etc.; the standard fit is used to for centering
+  ; the standard fit is used to for centering; the elliptical fit is used to
+  ; determine metrics, e.g., the eccentricity of the occulter
   if (keyword_set(elliptical)) then begin
     p = mpfitellipse(x, y, $
                      weights=pt_weights, $
@@ -131,7 +133,20 @@ function ucomp_find_occulter, data, $
     ellipse_angle = p[4] * !radeg
     return, p[[2, 3, 0, 1, 4]]
   endif else begin
-    p = ucomp_circfit(angles, r, chisq=chisq, error=error)
-    return, [center_guess, 0.0] + [p[0] / 2.0, p[1] / 2.0, p[2]]
+    if (keyword_set(use_circfit)) then begin
+      p = ucomp_circfit(angles, r, chisq=chisq, error=error)
+      return, [center_guess, 0.0] + [p[0] / 2.0, p[1] / 2.0, p[2]]
+    endif else begin
+      p = mpfitellipse(x, y, $
+                      weights=pt_weights, $
+                      /quiet, $
+                      status=status, $
+                      bestnorm=bestnorm)
+      error = status le 0
+      chisq = bestnorm / n_elements(x)
+
+      radius = (p[0] + p[1]) / 2.0
+      return, [p[[2, 3]], radius]
+    endelse
   endelse
 end
