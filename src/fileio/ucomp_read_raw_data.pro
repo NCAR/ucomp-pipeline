@@ -105,6 +105,11 @@ pro ucomp_read_raw_data, filename, $
       ; positions; set in the extension headers, so it can be trusted
       ; downstream in the pipeline
       datatype = ucomp_calculate_datatype(header)
+      original_datatype = ucomp_getpar(header, 'DATATYPE')
+      if (datatype ne original_datatype) then begin
+        mg_log, 'calculated datatype (%s) != FITS keyword (%s)', $
+                datatype, original_datatype, name=logger, /warn
+      endif
       ucomp_addpar, header, 'DATATYPE', datatype
 
       if (arg_present(all_zero)) then begin
