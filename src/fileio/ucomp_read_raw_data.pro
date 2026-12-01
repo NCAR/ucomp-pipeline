@@ -3,6 +3,10 @@
 ;+
 ; Read a UCoMP raw data file.
 ;
+; [NOTE]: always use `ucomp_read_raw_data` to read raw data along with keyword
+; values set by epoch values. This will correct known issue with the raw data
+; and metadata.
+;
 ; :Params:
 ;   filename : in, required, type=string
 ;     FITS filename of UCoMP raw data file
@@ -82,9 +86,8 @@ pro ucomp_read_raw_data, filename, $
     for e = 1L, n_extensions do begin
       fits_read, fcb, data, header, exten_no=e, /no_abort, message=msg
 
-      bad_extension = msg ne ''
-
       ; truncate file if bad extension (if the first extension is bad just fail)
+      bad_extension = msg ne ''
       if (bad_extension && e eq 1L) then message, msg
       if (bad_extension) then begin
         mg_log, '%s bad ext: %d', file_basename(filename), e, $
@@ -97,6 +100,12 @@ pro ucomp_read_raw_data, filename, $
         ; truncate: don't read any more extensions
         break
       endif
+
+      ; don't trust given DATATYPE, always calculate it from the hardware
+      ; positions; set in the extension headers, so it can be trusted
+      ; downstream in the pipeline
+      datatype = ucomp_calculate_datatype(header)
+      ucomp_addpar, header, 'DATATYPE', datatype
 
       if (arg_present(all_zero)) then begin
         ext_all_zero = array_equal(data, 0US)
@@ -122,7 +131,6 @@ pro ucomp_read_raw_data, filename, $
 
       if (arg_present(ext_data)) then begin
         ext_data[0, 0, 0, 0, e - 1] = data
-        datatype = ucomp_getpar(header, 'DATATYPE')
         is_science[e - 1] = datatype eq 'sci'
       endif
       if (arg_present(ext_headers)) then ext_headers->add, header
