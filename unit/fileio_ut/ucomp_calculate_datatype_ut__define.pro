@@ -58,6 +58,24 @@ function ucomp_calculate_datatype_ut::test_dark
 end
 
 
+function ucomp_calculate_datatype_ut::test_dark2
+  compile_opt strictarr
+
+  standard = 'dark'
+
+  header = self->make_header(occulter='in', $
+                             caloptic='out', $
+                             cover='out', $
+                             diffuser='out', $
+                             dark_shutter='in', $
+                             o1nd='out')
+  datatype = ucomp_calculate_datatype(header)
+  assert, datatype eq standard, '%s not %s', datatype, standard
+
+  return, 1
+end
+
+
 function ucomp_calculate_datatype_ut::test_cal
   compile_opt strictarr
 

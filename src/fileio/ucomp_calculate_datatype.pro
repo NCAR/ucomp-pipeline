@@ -47,8 +47,8 @@ function ucomp_calculate_datatype, header
     endif else extra_positions[k] = 'NA'
   endfor
 
-  !null = where((extra_positions ne 'in') and (extra_positions ne 'NA'), n_not_in)
-  if (n_not_in gt 0L) then return, 'eng'
+  !null = where((extra_positions ne 'out') and (extra_positions ne 'NA'), n_not_out)
+  if (n_not_out gt 0L) then return, 'eng'
 
   if (positions[where(hw_keywords eq 'DARKSHUT')] eq 'in') then return, 'dark'
 
