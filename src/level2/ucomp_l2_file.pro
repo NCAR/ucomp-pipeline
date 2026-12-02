@@ -146,6 +146,19 @@ pro ucomp_l2_file, filename, thumbnail=thumbnail, run=run
             name=run.logger_name, /error
   endif
 
+  fit_intensity_center_min = run->line(wave_region, 'fit_intensity_center_min')
+  fit_intensity_center_max = run->line(wave_region, 'fit_intensity_center_max')
+  fit_intensity_nominal_wings_min = run->line(wave_region, 'fit_intensity_nominal_wings_min')
+  fit_intensity_wings_min = run->line(wave_region, 'fit_intensity_wings_min')
+  fit_intensity_wings_max = run->line(wave_region, 'fit_intensity_wings_max')
+
+  analytic_fit_mask = intensity_center gt fit_intensity_center_min $
+    and intensity_center lt fit_intensity_center_max $
+    and intensity_blue gt fit_intensity_nominal_wings_min $
+    and intensity_blue lt fit_intensity_center_max $
+    and intensity_red gt fit_intensity_nominal_wings_min $
+    and intensity_red lt fit_intensity_center_max
+
   ucomp_analytic_gauss_fit, intensity_blue, $
                             intensity_center, $
                             intensity_red, $
@@ -153,6 +166,7 @@ pro ucomp_l2_file, filename, thumbnail=thumbnail, run=run
                             doppler_shift=analytic_doppler_shift, $
                             line_width=analytic_line_width, $
                             peak_intensity=analytic_peak_intensity, $
+                            mask=analytic_fit_mask, $
                             computed_mask=analytic_mask
 
   gaussian_fit_method = run->config('level2/gaussian_fit_method')
@@ -182,16 +196,12 @@ pro ucomp_l2_file, filename, thumbnail=thumbnail, run=run
       post_angle=post_angle, $
       p_angle=p_angle)
 
-    fit_intensity_center_min = run->line(wave_region, 'fit_intensity_center_min')
-    fit_intensity_center_max = run->line(wave_region, 'fit_intensity_center_max')
-    fit_intensity_nominal_wings_min = run->line(wave_region, 'fit_intensity_nominal_wings_min')
-    fit_intensity_wings_min = run->line(wave_region, 'fit_intensity_wings_min')
-    fit_intensity_wings_max = run->line(wave_region, 'fit_intensity_wings_max')
-
     fit_mask = intensity_center gt fit_intensity_center_min $
       and intensity_center lt fit_intensity_center_max $
       and intensity_blue gt fit_intensity_nominal_wings_min $
-      and intensity_red gt fit_intensity_nominal_wings_min
+      and intensity_blue lt fit_intensity_center_max $
+      and intensity_red gt fit_intensity_nominal_wings_min $
+      and intensity_red lt fit_intensity_center_max
 
     all_dims = size(all_intensities, /dimensions)
     for i = 0L, all_dims[2] - 1L do begin

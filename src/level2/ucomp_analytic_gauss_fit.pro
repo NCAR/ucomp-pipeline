@@ -24,6 +24,8 @@
 ;   peak_intensity : out, optional, type="fltarr(nx, ny)"
 ;     set to a named variable to retrieve the central intensity of the Gaussian
 ;     in the same units as `blue`, `center`, and `red`
+;   mask : in, optional, type="bytarr(nx, ny)"
+;     input mask for computing the Gaussian fit
 ;   computed_mask L out, optional, type="bytarr(nx, ny)"
 ;     set to a named variable to retrieve a mask of the values that were
 ;     computed
@@ -36,6 +38,7 @@ pro ucomp_analytic_gauss_fit, blue, center, red, d_lambda, $
                               doppler_shift=doppler_shift, $
                               line_width=line_width, $
                               peak_intensity=peak_intensity, $
+                              mask=mask, $
                               computed_mask=computed_mask
   compile_opt strictarr
 
@@ -50,7 +53,9 @@ pro ucomp_analytic_gauss_fit, blue, center, red, d_lambda, $
   b = alog(blue[positive_indices] / center[positive_indices])
   apb = a + b
 
-  good_indices = where(apb lt 0.0, n_good)
+  _mask = n_elements(mask) gt 0L ? mask : 1B
+
+  good_indices = where(_mask and (apb lt 0.0), n_good)
   if (n_good gt 0L) then begin
     indices = positive_indices[good_indices]
 
