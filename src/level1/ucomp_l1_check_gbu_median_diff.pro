@@ -17,8 +17,7 @@ pro ucomp_l1_check_gbu_median_diff, wave_region, run=run
 
   mg_log, 'starting...', name=run.logger_name, /info
 
-  mask = ucomp_gbu_mask(run->config('gbu/mask'), wave_region, run=run) $
-           and ucomp_gbu_mask(run->epoch('gbu_mask'), wave_region, run=run)
+  config_mask = ucomp_gbu_mask(run->config('gbu/mask'), wave_region, run=run)
 
   conditions = ucomp_gbu_conditions(wave_region, run=run)
   gbu_median_diff_indices = where(conditions.checker eq 'ucomp_gbu_median_diff')
@@ -128,6 +127,10 @@ pro ucomp_l1_check_gbu_median_diff, wave_region, run=run
 
       mg_log, '%s', program_files[f].l1_basename, name=run.logger_name, /debug
 
+      run.datetime = strmid(program_files[f].l1_basename, 0, 15)
+      gbu_mask = config_mask $
+        and ucomp_gbu_mask(run->epoch('gbu_mask'), wave_region, run=run)
+
       ; mark files bad if larger than threshold number of standard deviations
       ucomp_read_l1_data, filepath(program_files[f].l1_basename, root=l1_dir), $
                           primary_header=primary_header, $
@@ -167,6 +170,12 @@ pro ucomp_l1_check_gbu_median_diff, wave_region, run=run
 
       ; check I
       program_files[f].max_i_sigma = stddev(diff, /nan)
+
+      ; skip checking the median diff GBU test for this file if it is turned
+      ; off, but only after calculating the max_i_sigma so that it can be
+      ; reported in the gbu.log file
+      if (~gbu_mask[gbu_median_diff_indices[0]]) then continue
+
       if (program_files[f].max_i_sigma gt run->line(wave_region, 'gbu_max_stddev_i')) then begin
         program_files[f].gbu = gbu_median_diff_mask
       endif
