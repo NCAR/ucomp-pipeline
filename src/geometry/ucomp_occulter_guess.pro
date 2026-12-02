@@ -58,7 +58,7 @@ function ucomp_occulter_guess, bkg, camera_index, datetime, $
   ; sanity check to make sure algorithm is not fooled too badly
   center_guess_tolerance = run->epoch('center_guess_tolerance')
   if (sqrt(total((default_center_guess - center_guess)^2)) gt center_guess_tolerance) then begin
-    center_guess = image_center
+    center_guess = default_center_guess
     found = 0B
   endif
 
