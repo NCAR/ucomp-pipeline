@@ -29,6 +29,7 @@ pro ucomp_reprocess_wrapper, date, config_filename
     catch, /cancel
     mg_log, /last_error, name=logger_name, /critical
     ucomp_crash_notification, run=run
+    ucomp_db_set_process_crashed, run=run
     goto, done
   endif
 
