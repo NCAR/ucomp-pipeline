@@ -837,11 +837,8 @@ end
 
 ; main-level example program
 
-date = '20220112'
-basename = '20220112.190718.ucomp.1074.l1.p5.fts'
-
-date = '20260915'
-basename = '20260915.202525.ucomp.637.l1.p3.fts'
+date = '20261126'
+basename = '20261126.185759.ucomp.1074.l1.p7.fts'
 
 config_basename = 'ucomp.latest.cfg'
 config_filename = filepath(config_basename, $
