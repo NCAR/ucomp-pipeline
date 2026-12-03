@@ -53,8 +53,7 @@ pro ucomp_analytic_gauss_fit, blue, center, red, d_lambda, $
   b = alog(blue[positive_indices] / center[positive_indices])
   apb = a + b
 
-  _mask = n_elements(mask) gt 0L ? mask : 1B
-
+  _mask = n_elements(mask) gt 0L ? mask[positive_indices] : 1B
   good_indices = where(_mask and (apb lt 0.0), n_good)
   if (n_good gt 0L) then begin
     indices = positive_indices[good_indices]
