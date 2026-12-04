@@ -1048,16 +1048,7 @@ def split_dates(date_expr, error):
 
 
 def get_login(flags, error):
-    config_basename = f"ucomp.{flags}.cfg"
-
-    # construct config file filename
-    config_filename = get_config_filename(flags)
-    if not os.path.isfile(config_filename):
-        basename = os.path.basename(config_filename)
-        error(f"configuration file does not exist: {basename}")
-
-    ucomp_config = configparser.ConfigParser()
-    ucomp_config.read(config_filename)
+    ucomp_config = get_config(flags, error)
 
     try:
         mysql_config_filename = ucomp_config.get("database", "config_filename")
@@ -1225,6 +1216,41 @@ def reprocess(args):
 def clearday(args):
     launch_processes(args, "ucomp_clearday_wrapper")
     notify_completed(args, "clear day")
+
+
+def scoreboard(args):
+    """Display the current status of a reprocessing.
+    """
+    # get database credentials
+    if not database_requirements:
+        args.parser.error("missing Python packages required for querying database")
+    if not versions_requirements:
+        args.parser.error("missing Python packages required for comparing versions")
+
+    host, user, password, port, database = get_login(args.flags, args.parser.error)
+
+    # ucomp_process query
+    q = 'select process_id, mlso_numfiles.obs_day, status, ucomp_process.hostname, ucomp_sw.sw_version from ucomp_process inner join mlso_numfiles on obsday_id=mlso_numfiles.day_id inner join ucomp_sw on ucomp_sw_id=ucomp_sw.sw_id where status != "processed" order by mlso_numfiles.obs_day;'
+    try:
+        connection = mysql.connector.connect(host=host, user=user, password=password, database=database)
+        cursor = connection.cursor()
+        cursor.execute(q)
+        results = cursor.fetchall()
+    except mysql.connector.Error as e:
+        print(e)
+    finally:
+        cursor.close()
+        connection.close()
+
+    # display results
+    for r in results:
+        process_id, obs_day, status, hostname, version = r
+        status_line = f"{process_id:5d}  {obs_day:10s}  {status:10s}  {version:8s} {hostname}"
+        if status == "crashed":
+            print_bold(status_line)
+        else:
+            print(status_line)
+
 
 
 def distort(args):
@@ -1650,6 +1676,12 @@ if __name__ == "__main__":
     cal_parser.set_defaults(func=process_cal, parser=cal_parser)
     reprocess_parser.set_defaults(func=reprocess, parser=reprocess_parser)
     clearday_parser.set_defaults(func=clearday, parser=clearday_parser)
+
+    scoreboard_parser = subparsers.add_parser("scoreboard",
+        help="display state of reprocessing")
+    scoreboard_parser.add_argument("-f", "--flags", type=str, help=flags_help,
+        default="latest")
+    scoreboard_parser.set_defaults(func=scoreboard, parser=scoreboard_parser)
 
     distort_parser = subparsers.add_parser("distort",
         help="apply distortion to files")
