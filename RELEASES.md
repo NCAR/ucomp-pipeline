@@ -846,7 +846,7 @@
 - handle invalid validation file location specified
 - handle not inserting density files in environment with no database
 
-#### 1.0.33
+#### 1.0.33 [Dec 4, 2026]
 
 - handle longer DATATYPE value in ucomp_raw database table
 - always compute DATATYPE from hardware positions
