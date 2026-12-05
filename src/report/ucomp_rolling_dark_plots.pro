@@ -140,7 +140,8 @@ pro ucomp_rolling_dark_plots, db, run=run
             name=run.logger_name, /warn
     goto, write_plot
   endif else begin
-    mg_log, '%d ''Offset + gain corrected''/high gain-mode darks found', name=run.logger_name, /info
+    mg_log, '%d ''Offset + gain corrected''/high gain-mode darks found', n_darks, $
+            name=run.logger_name, /info
   endelse
 
   plot, data.tu_c0arr, data.rcam_median_linecenter, /nodata, $
