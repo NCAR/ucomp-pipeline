@@ -1230,7 +1230,7 @@ def scoreboard(args):
     host, user, password, port, database = get_login(args.flags, args.parser.error)
 
     # ucomp_process query
-    q = 'select process_id, mlso_numfiles.obs_day, status, ucomp_process.hostname, ucomp_sw.sw_version from ucomp_process inner join mlso_numfiles on obsday_id=mlso_numfiles.day_id inner join ucomp_sw on ucomp_sw_id=ucomp_sw.sw_id where status != "processed" order by mlso_numfiles.obs_day;'
+    q = 'select process_id, mlso_numfiles.obs_day, status, date_processed, ucomp_process.hostname, ucomp_sw.sw_version from ucomp_process inner join mlso_numfiles on obsday_id=mlso_numfiles.day_id inner join ucomp_sw on ucomp_sw_id=ucomp_sw.sw_id where status != "processed" order by mlso_numfiles.obs_day;'
     try:
         connection = mysql.connector.connect(host=host, user=user, password=password, database=database)
         cursor = connection.cursor()
@@ -1242,10 +1242,14 @@ def scoreboard(args):
         cursor.close()
         connection.close()
 
+    now = datetime.datetime.now()
+
     # display results
     for r in results:
-        process_id, obs_day, status, hostname, version = r
-        status_line = f"{process_id:5d}  {obs_day:10s}  {status:10s}  {version:8s} {hostname}"
+        process_id, obs_day, status, date_processed, hostname, version = r
+        obs_day = obs_day.strftime("%Y-%m-%d")
+        running_time = format_timedelta(now - date_processed)
+        status_line = f"{process_id:5d}  {obs_day:10s}  {status:10s}  {running_time:12s}  {version:8s}  {hostname}"
         if status == "crashed":
             print_bold(status_line)
         else:
