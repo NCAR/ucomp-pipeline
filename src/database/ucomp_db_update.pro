@@ -12,14 +12,6 @@ pro ucomp_db_update, run=run
 
   mg_log, 'updating database...', name=run.logger_name, /info
 
-  all_files = run->get_files(count=n_all_files)
-  if (n_all_files eq 0L) then begin
-    mg_log, 'no files to insert', name=run.logger_name, /info
-    goto, done
-  endif
-
-  dark_files = run->get_files(data_type='dark', count=n_dark_files)
-  cal_files = run->get_files(data_type='cal', count=n_cal_files)
 
   ; connect to the database
   db = ucomp_db_connect(run->config('database/config_filename'), $
@@ -40,31 +32,52 @@ pro ucomp_db_update, run=run
                                 status=status, $
                                 logger_name=run.logger_name)
 
-  ; insert records for files
-  ucomp_db_raw_insert, all_files, obsday_index, db, $
-                       logger_name=run.logger_name
+  all_files = run->get_files(count=n_all_files)
+  if (n_all_files eq 0L) then begin
+    mg_log, 'no files to insert', name=run.logger_name, /info
+  endif else begin
+    ; insert records for files
+    ucomp_db_raw_insert, all_files, obsday_index, db, $
+                        logger_name=run.logger_name
 
-  ucomp_db_eng_insert, all_files, obsday_index, sw_index, db, $
-                       logger_name=run.logger_name
+    ucomp_db_eng_insert, all_files, obsday_index, sw_index, db, $
+                        logger_name=run.logger_name
+  endelse
 
-  ucomp_db_cal_insert, dark_files, 'dark', $
-                       obsday_index, sw_index, $
-                       database=db, $
-                       logger_name=run.logger_name
-  ucomp_db_cal_insert, cal_files, 'cal', $
-                       obsday_index, sw_index, $
-                       database=db, $
-                       logger_name=run.logger_name
+  dark_files = run->get_files(data_type='dark', count=n_dark_files)
+  if (n_dark_files eq 0L) then begin
+    mg_log, 'no dark files to insert', name=run.logger_name, /info
+  endif else begin
+    ucomp_db_cal_insert, dark_files, 'dark', $
+                        obsday_index, sw_index, $
+                        database=db, $
+                        logger_name=run.logger_name
+  endelse
+
+  cal_files = run->get_files(data_type='cal', count=n_cal_files)
+  if (n_cal_files eq 0L) then begin
+    mg_log, 'no cal files to insert', name=run.logger_name, /info
+  endif else begin
+    ucomp_db_cal_insert, cal_files, 'cal', $
+                        obsday_index, sw_index, $
+                        database=db, $
+                        logger_name=run.logger_name
+  endelse
 
   wave_regions = run->config('options/wave_regions')
 
   for w = 0L, n_elements(wave_regions) - 1L do begin
     flat_files = run->get_files(data_type='flat', wave_region=wave_regions[w], $
                                 count=n_flat_files)
-    ucomp_db_cal_insert, flat_files, 'flat', $
-                         obsday_index, sw_index, wave_regions[w], $
-                         database=db, $
-                         logger_name=run.logger_name, run=run
+    if (n_flat_files eq 0L) then begin
+      mg_log, 'no %s nm flat files to insert', wave_regions[w], $
+              name=run.logger_name, /info
+    endif else begin
+      ucomp_db_cal_insert, flat_files, 'flat', $
+                          obsday_index, sw_index, wave_regions[w], $
+                          database=db, $
+                          logger_name=run.logger_name, run=run
+    endelse
   endfor
 
   ucomp_db_update_mlso_numfiles, obsday_index, db, run=run

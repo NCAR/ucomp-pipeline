@@ -857,3 +857,5 @@
 - set ucomp_process to "crashed" if the pipeline crashes
 
 #### 1.0.34
+
+- set ucomp_process status to "processed" even if no files

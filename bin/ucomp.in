@@ -767,6 +767,13 @@ def print_bold(text):
         print(text)
 
 
+def print_warning(text):
+    if rich_requirements:
+        rich.print("[bold orange1]" + text + "[/]")
+    else:
+        print(text)
+
+
 def filter_log(args):
     date_re = r"^\d{8}$"
     date_prog = re.compile(date_re)
@@ -1245,15 +1252,20 @@ def scoreboard(args):
     now = datetime.datetime.now()
 
     # display results
+    very_long = datetime.timedelta(hours=6)
     for r in results:
         process_id, obs_day, status, date_processed, hostname, version = r
         obs_day = obs_day.strftime("%Y-%m-%d")
-        running_time = format_timedelta(now - date_processed)
-        status_line = f"{process_id:5d}  {obs_day:10s}  {status:10s}  {running_time:12s}  {version:8s}  {hostname}"
+        running_time = now - date_processed
+        running_time_str = format_timedelta(running_time)
+        status_line = f"{process_id:5d}  {obs_day:10s}  {status:10s}  {version:8s}  {hostname:21}  {running_time_str}"
         if status == "crashed":
             print_bold(status_line)
         else:
-            print(status_line)
+            if running_time > very_long:
+                print_warning(status_line)
+            else:
+                print(status_line)
 
 
 
