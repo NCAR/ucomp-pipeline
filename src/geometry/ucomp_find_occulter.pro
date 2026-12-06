@@ -75,7 +75,7 @@ function ucomp_find_occulter, data, $
                               remove_post=remove_post
   compile_opt strictarr
 
-  use_circfit =0B
+  use_circfit = 0B
 
   ; set defaults
   _radius_guess = n_elements(radius_guess) eq 0L ? 330.0 : radius_guess
