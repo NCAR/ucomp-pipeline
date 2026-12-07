@@ -855,6 +855,7 @@
 - change difference from median GBU test to like CoMP's
 - find nearest red/blue reference wavelength by rounding away from center
 - set ucomp_process to "crashed" if the pipeline crashes
+- use MPFITELLIPSE to find occulter center
 
 #### 1.0.34
 
