@@ -59,7 +59,7 @@ function ucomp_quality_check_identical_temps, file, $
     t = t_lcvr_temps[finite_t_lcvr_temps_indices]
     n = n_finite_t_lcvr_temps
     diffs = abs(rebin(reform(t, 1, n), n, n) - rebin(reform(t, n, 1), n, n))
-    good_t_lcvr_temps = max(diffs) lt tolerance ?  0B : 1B
+    good_t_lcvr_temps = max(diffs) lt tolerance ? 0B : 1B
   endelse
 
   finite_tu_lcvr_temps_indices = where(finite(tu_lcvr_temps), n_finite_tu_lcvr_temps)
@@ -69,7 +69,7 @@ function ucomp_quality_check_identical_temps, file, $
     t = tu_lcvr_temps[finite_tu_lcvr_temps_indices]
     n = n_finite_tu_lcvr_temps
     diffs = abs(rebin(reform(t, 1, n), n, n) - rebin(reform(t, n, 1), n, n))
-    good_tu_lcvr_temps = max(diffs) lt tolerance ?  0B : 1B
+    good_tu_lcvr_temps = max(diffs) lt tolerance ? 0B : 1B
   endelse
 
   ; good_t_lcvr_temps/good_tu_lcvr_temps will true if there is at least one
@@ -86,7 +86,7 @@ function ucomp_quality_check_identical_temps, file, $
 
   all_temps  = fltarr(n_elements(all_temp_keywords))
   for k = 0L, n_elements(all_temp_keywords) - 1L do begin
-    all_temps[k]  = ucomp_getpar(primary_header, all_temp_keywords[k], /float)
+    all_temps[k] = ucomp_getpar(primary_header, all_temp_keywords[k], /float)
   endfor
 
   finite_all_temps_indices = where(finite(all_temps), n_finite_all_temps)
@@ -96,7 +96,7 @@ function ucomp_quality_check_identical_temps, file, $
     t = all_temps[finite_all_temps_indices]
     n = n_finite_all_temps
     diffs = abs(rebin(reform(t, 1, n), n, n) - rebin(reform(t, n, 1), n, n))
-    good_all_temps = max(diffs) lt tolerance ?  0B : 1B
+    good_all_temps = max(diffs) lt tolerance ? 0B : 1B
   endelse
 
   return, ~good_all_temps || ~good_t_lcvr_temps || ~good_tu_lcvr_temps
