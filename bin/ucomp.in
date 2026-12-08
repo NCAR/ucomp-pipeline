@@ -1496,7 +1496,7 @@ if __name__ == "__main__":
         help="FITS keyword names to display",
         default=None)
     ls_parser.add_argument("-e", "--extension", type=int,
-       help="used with --header to specify which extension header to display",
+       help="used with --keywords to specify which extension header to search",
        default=None)
     ls_parser.set_defaults(func=ls, parser=ls_parser)
 
