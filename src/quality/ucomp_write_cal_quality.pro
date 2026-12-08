@@ -21,15 +21,17 @@ pro ucomp_write_cal_quality, run=run
   basename = string(run.date, format='(%"%s.ucomp.cal.quality.log")')
   filename = filepath(basename, root=l1_dir)
   openw, lun, filename, /get_lun
-  printf, lun, 'Filename', 'Type', 'Wave region', 'Reason', $
-               format='(%"%-40s %-6s %12s %-6s")'
+  printf, lun, 'Filename', 'Type', 'Wave region', 'Reason', 'RCAM', 'TCAM', $
+               format='(%"%-40s %-6s %12s %-6s %-4s %-4s")'
 
-  fmt = '(%"%-40s %-6s %12s %6d")'
+  fmt = '(%"%-40s %-6s %12s %6d %4d %4d")'
   for f = 0L, n_dark_files - 1L do begin
     printf, lun, file_basename(dark_files[f].raw_filename), $
                  'dark', $
                  '----', $
                  dark_files[f].quality_bitmask, $
+                 dark_files[f].rcam_bad_dark_frames, $
+                 dark_files[f].tcam_bad_dark_frames, $
                  format=fmt
   endfor
   for f = 0L, n_flat_files - 1L do begin
@@ -37,6 +39,7 @@ pro ucomp_write_cal_quality, run=run
                  'flat', $
                  flat_files[f].wave_region, $
                  flat_files[f].quality_bitmask, $
+                 0, 0, $
                  format=fmt
   endfor
   for f = 0L, n_cal_files - 1L do begin
@@ -44,6 +47,7 @@ pro ucomp_write_cal_quality, run=run
                  'cal', $
                  cal_files[f].wave_region, $
                  cal_files[f].quality_bitmask, $
+                 0, 0, $
                  format=fmt
   endfor
 

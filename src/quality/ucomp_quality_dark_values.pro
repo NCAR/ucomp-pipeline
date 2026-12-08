@@ -1,7 +1,10 @@
 ; docformat = 'rst'
 
 ;+
-; Check median dark values by camera are in a nominal range.
+; Check median dark values by camera are in a nominal range. This test does not
+; fail, but set frames that are too to NaN. It records the number of frames
+; knocked out in the file attributes `rcam_bad_dark_frames` and
+; `rcam_bad_dark_frames`.
 ;
 ; :Returns:
 ;   `0UL` if `file` passed this test, `1UL` if not
@@ -46,48 +49,52 @@ function ucomp_quality_dark_values, file, $
   field_mask = ucomp_field_mask(dims[0:1], r_outer)
   field_mask_indices = where(field_mask, /null)
 
-  rcam_test_data = ext_data[*, *, *, 0, *]
-  tcam_test_data = ext_data[*, *, *, 1, *]
-  n_dims = size(rcam_test_data, /n_dimensions)
-  while (n_dims gt 2) do begin
-    rcam_test_data = mean(rcam_test_data, dimension=3, /nan)
-    tcam_test_data = mean(tcam_test_data, dimension=3, /nan)
-    n_dims = size(rcam_test_data, /n_dimensions)
-  endwhile
+  n_polstates = dims[3]
+  n_extensions = dims[4]
 
-  rcam_median = median(rcam_test_data[field_mask_indices])
-  tcam_median = median(tcam_test_data[field_mask_indices])
+  rcam_bad_dark_frames = 0L
+  tcam_bad_dark_frames = 0L
 
-  fail = 0B
+  for e = 0L, n_extensions - 1L do begin
+    for p = 0L, n_polstates - 1L do begin
+      rcam = reform(ext_data[*, *, p, 0, e])
+      tcam = reform(ext_data[*, *, p, 1, e])
+      rcam_median = median(rcam[field_mask_indices])
+      tcam_median = median(tcam[field_mask_indices])
 
-  ; mg_log, 'RCAM median %0.1f, TCAM median %0.1f', rcam_median, tcam_median, $
-  ;         name=run.logger_name, /debug
+      if ((rcam_median lt quality_rcam_dark_range[0])) then begin
+        mg_log, 'RCAM[p=%d,e=%d] median %0.1f < threshold (%0.1f)', $
+                p + 1L, e + 1L, rcam_median, quality_rcam_dark_range[0], $
+                name=run.logger_name, /warn
+        rcam_bad_dark_frames += 1L
+        ext_data[*, *, p, 0, e] = !values.f_nan
+      endif
 
-  if ((rcam_median lt quality_rcam_dark_range[0])) then begin
-    mg_log, 'RCAM median %0.1f < %0.1f', rcam_median, quality_rcam_dark_range[0], $
-            name=run.logger_name, /warn
-    fail = 1B
-  endif
+      if ((rcam_median gt quality_rcam_dark_range[1])) then begin
+        mg_log, 'RCAM[p=%d,e=%d] median %0.1f > threshold (%0.1f)', $
+                p + 1L, e + 1L, rcam_median, quality_rcam_dark_range[1], $
+                name=run.logger_name, /warn
+        rcam_bad_dark_frames += 1L
+        ext_data[*, *, p, 0, e] = !values.f_nan
+      endif
 
-  if ((rcam_median gt quality_rcam_dark_range[1])) then begin
-    mg_log, 'RCAM median %0.1f > %0.1f', rcam_median, quality_rcam_dark_range[1], $
-            name=run.logger_name, /warn
-    fail = 1B
-  endif
+      if ((tcam_median lt quality_tcam_dark_range[0])) then begin
+        mg_log, 'TCAM[p=%d,e=%d] median %0.1f < threshold (%0.1f)', $
+                p + 1L, e + 1L, tcam_median, quality_tcam_dark_range[0], $
+                name=run.logger_name, /warn
+        tcam_bad_dark_frames += 1L
+        ext_data[*, *, p, 1, e] = !values.f_nan
+      endif
 
-  if ((tcam_median lt quality_tcam_dark_range[0])) then begin
-    mg_log, 'TCAM median %0.1f < %0.1f', tcam_median, quality_tcam_dark_range[0], $
-            name=run.logger_name, /warn
-    fail = 1B
-  endif
-
-  if ((tcam_median gt quality_tcam_dark_range[1])) then begin
-    mg_log, 'TCAM median %0.1f > %0.1f', tcam_median, quality_tcam_dark_range[1], $
-            name=run.logger_name, /warn
-    fail = 1B
-  endif
-
-  if (fail) then return, 1UL
+      if ((tcam_median gt quality_tcam_dark_range[1])) then begin
+        mg_log, 'TCAM[p=%d,e=%d] median %0.1f > threshold (%0.1f)', $
+                p + 1L, e + 1L, tcam_median, quality_tcam_dark_range[1], $
+                name=run.logger_name, /warn
+        tcam_bad_dark_frames += 1L
+        ext_data[*, *, p, 1, e] = !values.f_nan
+      endif
+    endfor
+  endfor
 
   return, 0UL
 end

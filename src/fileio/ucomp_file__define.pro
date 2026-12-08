@@ -103,6 +103,8 @@ pro ucomp_file::setProperty, demodulated=demodulated, $
                              n_tcam_bkg_nonlinear_pixels=n_tcam_bkg_nonlinear_pixels, $
                              max_n_rcam_nonlinear_pixels_by_frame=max_n_rcam_nonlinear_pixels_by_frame, $
                              max_n_tcam_nonlinear_pixels_by_frame=max_n_tcam_nonlinear_pixels_by_frame, $
+                             rcam_bad_dark_frames=rcam_bad_dark_frames, $
+                             tcam_bad_dark_frames=tcam_bad_dark_frames, $
                              gbu=gbu, $
                              vcrosstalk_metric=vcrosstalk_metric, $
                              max_i_sigma=max_i_sigma, $
@@ -160,6 +162,9 @@ pro ucomp_file::setProperty, demodulated=demodulated, $
 
   if (n_elements(max_n_rcam_nonlinear_pixels_by_frame) gt 0L) then self.max_n_rcam_nonlinear_pixels_by_frame = max_n_rcam_nonlinear_pixels_by_frame
   if (n_elements(max_n_tcam_nonlinear_pixels_by_frame) gt 0L) then self.max_n_tcam_nonlinear_pixels_by_frame = max_n_tcam_nonlinear_pixels_by_frame
+
+  if (n_elements(rcam_bad_dark_frames) gt 0L) then self.rcam_bad_dark_frames = rcam_bad_dark_frames
+  if (n_elements(tcam_bad_dark_frames) gt 0L) then self.tcam_bad_dark_frames = tcam_bad_dark_frames
 
   if (n_elements(gbu) gt 0L) then self.gbu or= gbu
   if (n_elements(vcrosstalk_metric) gt 0L) then self.vcrosstalk_metric = vcrosstalk_metric
@@ -259,6 +264,8 @@ pro ucomp_file::getProperty, run=run, $
                              n_tcam_bkg_nonlinear_pixels=n_tcam_bkg_nonlinear_pixels, $
                              max_n_rcam_nonlinear_pixels_by_frame=max_n_rcam_nonlinear_pixels_by_frame, $
                              max_n_tcam_nonlinear_pixels_by_frame=max_n_tcam_nonlinear_pixels_by_frame, $
+                             rcam_bad_dark_frames=rcam_bad_dark_frames, $
+                             tcam_bad_dark_frames=tcam_bad_dark_frames, $
                              gbu=gbu, $
                              ok=ok, $
                              good=good, $
@@ -473,6 +480,9 @@ pro ucomp_file::getProperty, run=run, $
   if (arg_present(n_tcam_bkg_nonlinear_pixels)) then n_tcam_bkg_nonlinear_pixels = self.n_tcam_bkg_nonlinear_pixels
   if (arg_present(max_n_rcam_nonlinear_pixels_by_frame)) then max_n_rcam_nonlinear_pixels_by_frame = self.max_n_rcam_nonlinear_pixels_by_frame
   if (arg_present(max_n_tcam_nonlinear_pixels_by_frame)) then max_n_tcam_nonlinear_pixels_by_frame = self.max_n_tcam_nonlinear_pixels_by_frame
+
+  if (arg_present(rcam_bad_dark_frames)) then rcam_bad_dark_frames = self.rcam_bad_dark_frames
+  if (arg_present(tcam_bad_dark_frames)) then tcam_bad_dark_frames = self.tcam_bad_dark_frames
 
   if (arg_present(gbu)) then gbu = self.gbu
   if (arg_present(ok)) then ok = self.quality_bitmask eq 0UL
@@ -1136,6 +1146,9 @@ pro ucomp_file__define
 
            max_n_rcam_nonlinear_pixels_by_frame : 0UL, $
            max_n_tcam_nonlinear_pixels_by_frame : 0UL, $
+
+           rcam_bad_dark_frames                : 0UL, $
+           tcam_bad_dark_frames                : 0UL, $
 
            gbu                                  : 0UL, $
            processed                            : 0B, $
