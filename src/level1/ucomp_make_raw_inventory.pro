@@ -70,7 +70,7 @@ pro ucomp_make_raw_inventory, run=run, no_skip=no_skip
   endfor
 
   data_types = ['cal', 'flat', 'dark', 'eng', 'invalid']
-  show_wavelengths = [1B, 1B, 0B, 1B, 0B]
+  show_wavelengths = [1B, 1B, 0B, 1B, 1B]
   for t = 0L, n_elements(data_types) - 1L do begin
     files = run->get_files(data_type=data_types[t], count=n_files)
 
@@ -88,6 +88,10 @@ pro ucomp_make_raw_inventory, run=run, no_skip=no_skip
                 ? strjoin(string(files[f].unique_wavelengths, format='(F0.3)'), ', ') $
                 : '', $
               format='(%"%-40s %4d exts  %s")'
+      if (data_types[f] eq 'invalid') then begin
+        mg_log, '%s invalid', file_basename(files[f].raw_filename), $
+                name=run.logger_name, /warn
+      endif
     endfor
     free_lun, lun
   endfor
