@@ -849,7 +849,7 @@
 #### 1.0.33 [Dec 4, 2026]
 
 - handle longer DATATYPE value in ucomp_raw database table
-- always compute DATATYPE from hardware positions
+- always compute DATATYPE from hardware positions during inventory
 - mask analytic Gaussian fit
 - handle more bad metadata FITS keywords
 - change difference from median GBU test to like CoMP's
@@ -861,3 +861,5 @@
 
 - set ucomp_process status to "processed" even if no files
 - change difference from median GBU test thresholds
+- always compute DATATYPE from hardware positions in quality check
+- write invalid files catalog file
