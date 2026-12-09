@@ -102,6 +102,20 @@ function ucomp_calculate_datatype_ut::test_flat
 end
 
 
+; Test occulter-in flats
+function ucomp_calculate_datatype_ut::test_flat_occulter_in
+  compile_opt strictarr
+
+  standard = 'flat'
+
+  header = self->make_header(diffuser='in', occulter='in')
+  datatype = ucomp_calculate_datatype(header)
+  assert, datatype eq standard, '%s not %s', datatype, standard
+
+  return, 1
+end
+
+
 function ucomp_calculate_datatype_ut::test_sci
   compile_opt strictarr
 

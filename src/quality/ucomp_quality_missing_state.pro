@@ -28,8 +28,9 @@ function ucomp_quality_missing_state, file, $
                                       run=run
   compile_opt strictarr
 
-  is_dark = strtrim(ucomp_getpar(ext_headers[0], 'DATATYPE'), 2) eq 'dark'
-  is_flat = strtrim(ucomp_getpar(ext_headers[0], 'DATATYPE'), 2) eq 'flat'
+  datatype = strtrim(ucomp_calculate_datatype(ext_headers[0]), 2)
+  is_dark = datatype eq 'dark'
+  is_flat = datatype eq 'flat'
 
   missing = 0B
 

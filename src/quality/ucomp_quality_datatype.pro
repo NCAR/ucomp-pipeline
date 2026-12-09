@@ -27,9 +27,9 @@ function ucomp_quality_datatype, file, $
                                  run=run
   compile_opt strictarr
 
-  datatype = ucomp_getpar(ext_headers[0], 'DATATYPE')
+  datatype = ucomp_calculate_datatype(ext_headers[0])
   for e = 1L, file.n_extensions - 1L do begin
-    ext_datatype = ucomp_getpar(ext_headers[e], 'DATATYPE')
+    ext_datatype = ucomp_calculate_datatype(ext_headers[e])
     if (ext_datatype ne datatype) then begin
       ; allow flat and cal to be in mixed in a file, but any other
       ; combination is a problem

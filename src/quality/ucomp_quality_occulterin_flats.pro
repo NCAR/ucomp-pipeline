@@ -26,7 +26,9 @@ function ucomp_quality_occulterin_flats, file, $
   compile_opt strictarr
 
   for e = 0L, n_elements(ext_headers) - 1L do begin
-    is_flat = strtrim(ucomp_getpar(ext_headers[e], 'DATATYPE'), 2) eq 'flat'
+    datatype = strtrim(ucomp_calculate_datatype(ext_headers[e]), 2)
+    is_flat = datatype eq 'flat'
+
     if (is_flat) then begin
       occulter_out = strtrim(ucomp_getpar(ext_headers[e], 'OCCLTR'), 2) eq 'out'
       diffuser_in = strtrim(ucomp_getpar(ext_headers[e], 'DIFFUSR'), 2) eq 'in'

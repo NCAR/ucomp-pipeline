@@ -62,7 +62,8 @@ function ucomp_quality_flat_thresholds, file, $
   compile_opt strictarr
 
   ; only check flats
-  is_flat = strtrim(ucomp_getpar(ext_headers[0], 'DATATYPE'), 2) eq 'flat'
+  is_flat = strtrim(ucomp_calculate_datatype(ext_headers[0]), 2) eq 'flat'
+
   if (~is_flat) then return, 0UL
 
   rcam_onband_flat_range  = run->line(file.wave_region, $
