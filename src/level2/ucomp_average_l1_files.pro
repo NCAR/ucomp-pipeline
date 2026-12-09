@@ -27,6 +27,8 @@
 ;   min_sigma_files : in, optional, type=integer
 ;     minimum number of files to average in order to produce a median or sigma
 ;     file
+;   min_threshold : in, optional, type=float
+;     set to a value to mask out values below the threshold
 ;   logger_name : in, optional, type=string
 ;     logger to send log output to
 ;   run : in, optional, type=object
@@ -41,6 +43,7 @@ pro ucomp_average_l1_files, l1_filenames, $
                             median_averaged_background=median_averaged_background, $
                             sigma_background=sigma_background, $
                             min_sigma_files=min_sigma_files, $
+                            min_threshold=min_threshold, $
                             logger_name=logger_name, $
                             run=run
   compile_opt idl2
@@ -214,6 +217,13 @@ pro ucomp_average_l1_files, l1_filenames, $
         file_wavelengths[e] = string(ucomp_getpar(ext_headers[e], 'WAVELNG'), $
                                      format='(F0.3)')
       endfor
+
+      ; mask out with NaNs any elements that are below the minimum threshold,
+      ; if there is a minimum threshold
+      if (n_elements(min_threshold) gt 0L) then begin
+        low_indices = where(ext_data lt min_threshold, n_low_indices)
+        if (n_low_indices gt 0L) then ext_data[low_indices] = !values.f_nan
+      endif
 
       matching_indices = where(file_wavelengths eq all_wavelengths[w], n_matches)
       case n_matches of

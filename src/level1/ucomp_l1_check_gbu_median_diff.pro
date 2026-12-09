@@ -108,6 +108,8 @@ pro ucomp_l1_check_gbu_median_diff, wave_region, run=run
                             ; median_averaged_background=median_background, $
                             ; sigma_background=sigma_background, $
                             logger_name=run.logger_name, $
+                            min_threshold=run->line(wave_region, $
+                                                    'gbu_min_mask_for_stddev_diff'), $
                             run=run
 
     if (n_elements(mean_data) eq 0L) then begin
