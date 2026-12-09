@@ -208,24 +208,34 @@ pro ucomp_read_raw_data, filename, $
   if (arg_present(ext_headers) && (n_elements(metadata_fixes) gt 0L)) then begin
     file_indices = where(metadata_fixes.filename eq file_basename(filename) $
                            and metadata_fixes.extension gt 0, $
-                         n_file_badframes)
-    for f = 0L, n_file_badframes - 1L do begin
-        h = ext_headers[metadata_fixes[file_indices[f]].extension - 1]
-        ucomp_addpar, h, $
-                      metadata_fixes[file_indices[f]].keyword_name, $
-                      metadata_fixes[file_indices[f]].keyword_value
-        ext_headers[metadata_fixes[file_indices[f]].extension - 1] = h
+                         n_file_badmetadata)
+    for f = 0L, n_file_badmetadata - 1L do begin
+      fix = metadata_fixes[file_indices[f]]
+      ext = fix.extension - 1
+      if (metadata_fixes[file_indices[f]].keyword_name eq 'DATA') then begin
+        if (arg_present(ext_data)) then begin
+          ext_data[*, *, *, *, ext] = !values.f_nan
+        endif
+      endif else begin
+        h = ext_headers[ext]
+        ucomp_addpar, h, fix.keyword_name, fix.keyword_value
+        ext_headers[ext] = h
+      endelse
     endfor
   endif
 
   if (arg_present(primary_header) && (n_elements(metadata_fixes) gt 0L)) then begin
     file_indices = where(metadata_fixes.filename eq file_basename(filename) $
                            and metadata_fixes.extension eq 0, $
-                         n_file_badframes)
-    for f = 0L, n_file_badframes - 1L do begin
-        ucomp_addpar, primary_header, $
-                      metadata_fixes[file_indices[f]].keyword_name, $
-                      metadata_fixes[file_indices[f]].keyword_value
+                         n_file_badmetadata)
+    for f = 0L, n_file_badmetadata - 1L do begin
+      fix = metadata_fixes[file_indices[f]]
+      if (fix.keyword_name eq 'WAVOFF') then begin
+        value = float(fix.keyword_value)
+      endif else begin
+        value = fix.keyword_value
+      endelse
+      ucomp_addpar, primary_header, fix.keyword_name, value
     endfor
   endif
 

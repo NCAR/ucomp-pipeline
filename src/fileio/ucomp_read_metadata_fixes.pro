@@ -49,7 +49,7 @@ function ucomp_read_metadata_fixes, filename, error=error
 
   metadata_fixes.filename      = raw_metadata_fixes.(0)
   metadata_fixes.extension     = raw_metadata_fixes.(1)
-  metadata_fixes.keyword_value = raw_metadata_fixes.(3)
+  metadata_fixes.keyword_value = strtrim(raw_metadata_fixes.(3), 2)
 
   keyword_name  = raw_metadata_fixes.(2)
   for f = 0L, n_metadata_fixes - 1L do begin
@@ -61,6 +61,8 @@ function ucomp_read_metadata_fixes, filename, error=error
       'diffuser': keyword_name[f] = 'DIFFUSR'
       'darkshut': keyword_name[f] = 'DARKSHUT'
       'filter'  : keyword_name[f] = 'FILTER'
+      'wave_off': keyword_name[f] = 'WAVOFF'
+      'data'    : keyword_name[f] = 'DATA'
     endcase
   endfor
   metadata_fixes.keyword_name = keyword_name
