@@ -62,9 +62,16 @@ function ucomp_quality_dark_values, file, $
       rcam_median = median(rcam[field_mask_indices])
       tcam_median = median(tcam[field_mask_indices])
 
+;       mg_log, 'RCAM[p=%d,e=%d] median %0.1f, threshold [%0.1f, %0.1f]', $
+;               p, e + 1L, rcam_median, quality_rcam_dark_range, $
+;               name=run.logger_name, /debug
+;       mg_log, 'TCAM[p=%d,e=%d] median %0.1f, threshold [%0.1f, %0.1f]', $
+;               p, e + 1L, tcam_median, quality_tcam_dark_range, $
+;               name=run.logger_name, /debug
+
       if ((rcam_median lt quality_rcam_dark_range[0])) then begin
         mg_log, 'RCAM[p=%d,e=%d] median %0.1f < threshold (%0.1f)', $
-                p + 1L, e + 1L, rcam_median, quality_rcam_dark_range[0], $
+                p, e + 1L, rcam_median, quality_rcam_dark_range[0], $
                 name=run.logger_name, /warn
         rcam_bad_dark_frames += 1L
         ext_data[*, *, p, 0, e] = !values.f_nan
@@ -72,7 +79,7 @@ function ucomp_quality_dark_values, file, $
 
       if ((rcam_median gt quality_rcam_dark_range[1])) then begin
         mg_log, 'RCAM[p=%d,e=%d] median %0.1f > threshold (%0.1f)', $
-                p + 1L, e + 1L, rcam_median, quality_rcam_dark_range[1], $
+                p, e + 1L, rcam_median, quality_rcam_dark_range[1], $
                 name=run.logger_name, /warn
         rcam_bad_dark_frames += 1L
         ext_data[*, *, p, 0, e] = !values.f_nan
@@ -80,7 +87,7 @@ function ucomp_quality_dark_values, file, $
 
       if ((tcam_median lt quality_tcam_dark_range[0])) then begin
         mg_log, 'TCAM[p=%d,e=%d] median %0.1f < threshold (%0.1f)', $
-                p + 1L, e + 1L, tcam_median, quality_tcam_dark_range[0], $
+                p, e + 1L, tcam_median, quality_tcam_dark_range[0], $
                 name=run.logger_name, /warn
         tcam_bad_dark_frames += 1L
         ext_data[*, *, p, 1, e] = !values.f_nan
@@ -88,13 +95,16 @@ function ucomp_quality_dark_values, file, $
 
       if ((tcam_median gt quality_tcam_dark_range[1])) then begin
         mg_log, 'TCAM[p=%d,e=%d] median %0.1f > threshold (%0.1f)', $
-                p + 1L, e + 1L, tcam_median, quality_tcam_dark_range[1], $
+                p, e + 1L, tcam_median, quality_tcam_dark_range[1], $
                 name=run.logger_name, /warn
         tcam_bad_dark_frames += 1L
         ext_data[*, *, p, 1, e] = !values.f_nan
       endif
     endfor
   endfor
+
+  file.rcam_bad_dark_frames = rcam_bad_dark_frames
+  file.tcam_bad_dark_frames = tcam_bad_dark_frames
 
   return, 0UL
 end
