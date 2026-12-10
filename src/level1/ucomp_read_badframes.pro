@@ -13,7 +13,7 @@
 ;
 ; For example, for the new format::
 ;
-;   20220331.223224.62.ucomp.1079.l0.fts, 0,1,11, sci, saturation / nonlineariy,12125
+;   20220331.223224.62.ucomp.1079.l0.fts, 0,1,11, sci, saturation / nonlinearity, 12125
 
 ; :Returns:
 ;   array of structures of the form::
