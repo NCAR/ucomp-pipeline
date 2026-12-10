@@ -88,7 +88,7 @@ pro ucomp_make_raw_inventory, run=run, no_skip=no_skip
                 ? strjoin(string(files[f].unique_wavelengths, format='(F0.3)'), ', ') $
                 : '', $
               format='(%"%-40s %4d exts  %s")'
-      if (data_types[f] eq 'invalid') then begin
+      if (data_types[t] eq 'invalid') then begin
         mg_log, '%s invalid', file_basename(files[f].raw_filename), $
                 name=run.logger_name, /warn
       endif
