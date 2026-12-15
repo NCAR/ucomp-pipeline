@@ -83,12 +83,10 @@ pro ucomp_write_all_iquv_image, data, $
   v_display_gamma = run->line(wave_region, 'v_display_gamma')
   v_display_power = run->line(wave_region, 'v_display_power')
 
-  ; [NOTE]: maybe we should have background_i_display_{min,max,gamma,power}
-  ; parameters, but these seem OK for now
-  background_display_min   = run->line(wave_region, 'intensity_display_min')
-  background_display_max   = run->line(wave_region, 'intensity_display_max')
-  background_display_gamma = run->line(wave_region, 'intensity_display_gamma')
-  background_display_power = run->line(wave_region, 'intensity_display_power')
+  background_display_min   = run->line(wave_region, 'background_display_min')
+  background_display_max   = run->line(wave_region, 'background_display_max')
+  background_display_gamma = run->line(wave_region, 'background_display_gamma')
+  background_display_power = run->line(wave_region, 'background_display_power')
 
   if (keyword_set(sigma)) then begin
     i_sigma_level = 0.02
@@ -272,7 +270,7 @@ end
 
 ; main-level example program
 
-date = '20260915'
+date = '20261213'
 
 config_basename = 'ucomp.latest.cfg'
 config_filename = filepath(config_basename, $
@@ -283,8 +281,19 @@ run = ucomp_run(date, 'test', config_filename)
 
 l1_dir = filepath('level1', subdir=date, root=run->config('processing/basedir'))
 
-wave_region = '1074'
-l1_basename = '20260915.201240.ucomp.1074.l1.p5.fts'
+; wave_region = '1074'
+; l1_basename = '20261213.173339.ucomp.1074.l1.p5.fts'
+
+; wave_region = '1079'
+; l1_basename = '20261213.173554.ucomp.1079.l1.p5.fts'
+
+; wave_region = '789'
+; l1_basename = '20261213.174026.ucomp.789.l1.p5.fts'
+
+wave_region = '637'
+l1_basename = '20261213.174559.ucomp.637.l1.p3.fts'
+
+
 l1_filename = filepath(l1_basename, root=l1_dir)
 
 ucomp_read_l1_data, l1_filename, $
