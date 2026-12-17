@@ -10,27 +10,36 @@
 ;     `UCoMPdbMySQL` object
 ;
 ; :Keywords:
+;   n_days : in, optional, type=int
+;     number of days to go back from processed date; if not present, does a
+;     mission plot
 ;   run : in, required, type=object
 ;     `ucomp_run` object
 ;-
-pro ucomp_rolling_flat_plots, wave_region, db, run=run
+pro ucomp_rolling_flat_plots, wave_region, db, n_days=n_days, run=run
   compile_opt strictarr
 
   date_components = long(ucomp_decompose_date(run.date))
-  start_date = string(date_components[0] - 1, $
-                      date_components[1], $
-                      date_components[2], $
-                      format='%04d-%02d-%02d')
-  start_jd = julday(date_components[1], date_components[2], date_components[0] - 1, 0, 0, 0)
+
   end_date = string(date_components[0], $
                     date_components[1], $
                     date_components[2], $
                     format='%04d-%02d-%02d')
   end_jd = julday(date_components[1], date_components[2], date_components[0], 0, 0, 0)
 
-  query = 'select * from ucomp_eng where wave_region=''%s'' and date_obs > ''%sT00:00:00'' and date_obs < ''%sT00:00:00'' order by date_obs'
-  data = db->query(query, wave_region, start_date, end_date, $
-                   count=n_flats, error=error, fields=fields, sql_statement=sql)
+  if (n_elements(n_days) eq 0L) then begin
+    query = 'select * from ucomp_eng where wave_region=''%s'' and date_obs < ''%sT00:00:00'' order by date_obs'
+    data = db->query(query, wave_region, end_date, $
+                    count=n_flats, error=error, fields=fields, sql_statement=sql)
+  endif else begin
+    start_jd = end_jd - n_days - 0.5
+    caldat, start_jd, start_month, start_day, start_year
+    start_date = string(start_year, start_month, start_day, $
+                        format='%04d-%02d-%02d')
+    query = 'select * from ucomp_eng where wave_region=''%s'' and date_obs between ''%sT00:00:00'' and ''%sT00:00:00'' order by date_obs'
+    data = db->query(query, wave_region, start_date, end_date, $
+                    count=n_flats, error=error, fields=fields, sql_statement=sql)
+  endelse
 
   if (n_flats eq 0L) then begin
     mg_log, 'no flat data found', name=run.logger_name, /warn
@@ -39,6 +48,13 @@ pro ucomp_rolling_flat_plots, wave_region, db, run=run
     mg_log, '%d %s nm flats found', n_flats, wave_region, $
             name=run.logger_name, /info
   endelse
+
+  if (n_elements(n_days) eq 0L) then begin
+    start_jd = ucomp_dateobs2julday((data.date_obs)[0]) - 0.5 - 10.0D / 24.0D
+    caldat, start_jd, start_month, start_day, start_year
+    start_date = string(start_year, start_month, start_day, $
+                        format='%04d-%02d-%02d')
+  endif
 
   rcam_median_linecenter = data.flat_rcam_median_linecenter
   rcam_median_continuum  = data.flat_rcam_median_continuum
@@ -85,7 +101,12 @@ pro ucomp_rolling_flat_plots, wave_region, db, run=run
   !null = label_date(date_format='%Y-%N-%D')
 
   month_ticks = mg_tick_locator([start_jd, end_jd], /months)
-  if (n_elements(month_ticks) gt 0L) then month_ticks = month_ticks[0:*:3]
+  if (n_elements(month_ticks) gt 0L) then begin
+    month_ticks = month_ticks[0:*:3]
+    while (n_elements(month_ticks) gt 8) do begin
+      month_ticks = month_ticks[0:*:2]
+    endwhile
+  endif
 
   plot, [jds], [rcam_median_linecenter], /nodata, $
         charsize=charsize, $
@@ -151,8 +172,17 @@ pro ucomp_rolling_flat_plots, wave_region, db, run=run
   plots, [start_jd, end_jd], fltarr(2) + continuum_range[1], linestyle=3, color=color
 
   ; save plots image file
-  output_filename = filepath(string(run.date, wave_region, $
-                                    format='(%"%s.ucomp.%s.yearly.flats.gif")'), $
+  if (n_elements(n_days) gt 0L) then begin
+    if (ndays eq 365L) then begin
+      timespan_name = 'yearly'
+    endif else begin
+      timespan_name = string(n_days, format='%dday')
+    endelse
+  endif else begin
+    timespan_name = 'mission'
+  endelse
+  output_filename = filepath(string(run.date, wave_region, timespan_name, $
+                                    format='(%"%s.ucomp.%s.%s.flats.gif")'), $
                              subdir=ucomp_decompose_date(run.date), $
                              root=run->config('engineering/basedir'))
   write_gif, output_filename, tvrd(), r, g, b
@@ -164,4 +194,29 @@ pro ucomp_rolling_flat_plots, wave_region, db, run=run
   if (n_elements(original_device) gt 0L) then set_plot, original_device
 
   mg_log, 'done', name=run.logger_name, /info
+end
+
+
+; main-level examle program
+
+date = '20261216'
+wave_region = '789'
+
+config_basename = 'ucomp.production.cfg'
+config_filename = filepath(config_basename, $
+                           subdir=['..', '..', '..', 'ucomp-config'], $
+                           root=mg_src_root())
+
+run = ucomp_run(date, 'test', config_filename)
+
+db = ucomp_db_connect(run->config('database/config_filename'), $
+                      run->config('database/config_section'), $
+                      logger_name=run.logger_name, $
+                      log_statements=run->config('database/log_statements'), $
+                      status=status)
+
+ucomp_rolling_flat_plots, wave_region, db, run=run
+
+obj_destroy, [db, run]
+
 end
