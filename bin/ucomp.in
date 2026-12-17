@@ -558,9 +558,9 @@ def cat_keywords(args):
                         "eng": ["EXTNAME", "COVER", "DARKSHUT", "DIFFUSR", "OCCLTR", "CALOPTIC"],
                         "invalid": ["EXTNAME"],
                         "unknown": ["EXTNAME"]}
-    default_formats = {"EXTNAME": ":32s", "DATATYPE": ":5s", "DATE-BEG": ":22s",
+    default_formats = {"EXTNAME": ":32s", "DATATYPE": ":8s", "DATE-BEG": ":24s",
                        "WAVELNG": ":8.3f", "BLUE_REF": ":8.3f", "RED_REF": ":8.3f",
-                       "RSTWVL": ":8.3f", "ONBAND": "!s:5s", "POLANGLE": ":5.1f",
+                       "RSTWVL": ":8.3f", "ONBAND": "!s:6s", "POLANGLE": ":5.1f",
                        "RETANGLE": ":5.1f", "COVER": ":8s", "DARKSHUT": ":8s",
                        "DIFFUSR": ":8s", "OCCLTR": ":8s", "CALOPTIC": ":8s"}
     l1_keywords = ["EXTNAME", "WAVELNG"]
