@@ -27,8 +27,17 @@ pro ucomp_rolling_flat_plots, wave_region, db, n_days=n_days, run=run
                     format='%04d-%02d-%02d')
   end_jd = julday(date_components[1], date_components[2], date_components[0], 0, 0, 0)
 
+  ; Basic SQL query is (the inner join to ucomp_file ensures that only science
+  ; files are considered):
+  ;
+  ; select *
+  ; from ucomp_eng
+  ; inner join ucomp_file on ucomp_file.l0_file_name=ucomp_eng.file_name
+  ; where ucomp_eng.wave_region='789' and ucomp_eng.date_obs between '2026-12-01' and '2026-12-17'
+  ; order by ucomp_eng.date_obs;
+
   if (n_elements(n_days) eq 0L) then begin
-    query = 'select * from ucomp_eng where wave_region=''%s'' and date_obs < ''%sT00:00:00'' order by date_obs'
+    query = 'select * from ucomp_eng inner join ucomp_file on ucomp_file.l0_file_name=ucomp_eng.file_name where ucomp_eng.wave_region=''%s'' and ucomp_eng.date_obs < ''%sT00:00:00'' order by ucomp_eng.date_obs'
     data = db->query(query, wave_region, end_date, $
                     count=n_flats, error=error, fields=fields, sql_statement=sql)
   endif else begin
@@ -36,7 +45,7 @@ pro ucomp_rolling_flat_plots, wave_region, db, n_days=n_days, run=run
     caldat, start_jd, start_month, start_day, start_year
     start_date = string(start_year, start_month, start_day, $
                         format='%04d-%02d-%02d')
-    query = 'select * from ucomp_eng where wave_region=''%s'' and date_obs between ''%sT00:00:00'' and ''%sT00:00:00'' order by date_obs'
+    query = 'select * from ucomp_eng inner join ucomp_file on ucomp_file.l0_file_name=ucomp_eng.file_name where ucomp_eng.wave_region=''%s'' and ucomp_eng.date_obs between ''%sT00:00:00'' and ''%sT00:00:00'' order by ucomp_eng.date_obs'
     data = db->query(query, wave_region, start_date, end_date, $
                     count=n_flats, error=error, fields=fields, sql_statement=sql)
   endelse
