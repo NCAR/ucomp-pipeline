@@ -209,7 +209,7 @@ end
 ; main-level examle program
 
 date = '20261216'
-wave_region = '789'
+wave_regions = ['637', '789', '1074', '1079']
 
 config_basename = 'ucomp.production.cfg'
 config_filename = filepath(config_basename, $
@@ -224,7 +224,9 @@ db = ucomp_db_connect(run->config('database/config_filename'), $
                       log_statements=run->config('database/log_statements'), $
                       status=status)
 
-ucomp_rolling_flat_plots, wave_region, db, run=run
+for w = 0L, n_elements(wave_regions) - 1L do begin
+  ucomp_rolling_flat_plots, wave_regions[w], db, run=run
+endfor
 
 obj_destroy, [db, run]
 
