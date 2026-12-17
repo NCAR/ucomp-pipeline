@@ -532,10 +532,20 @@ def cat_header(args):
 def fmt2title_fmt(fmt: str) -> str:
     """Convert a f-string format code to a format code for the title.
     """
-    core = fmt[1:-1]
+    # remove conversion, if present
+    if fmt[0] == "!":
+        colon_pos = fmt.find(":")
+        if colon_pos > 0:
+            core = fmt[colon_pos + 1:-1]
+        else:
+            core = ":s"
+    else:
+        # remove leading colon and final specifier
+        core = fmt[1:-1]
+
     tokens = core.split(".")
-    f = f"{tokens[0]}s"
-    return f
+    width = tokens[0]
+    return f"{width}s"
 
 
 def cat_keywords(args):
