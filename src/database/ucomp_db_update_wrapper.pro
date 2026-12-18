@@ -97,6 +97,9 @@ pro ucomp_db_update_wrapper, date, config_filename
     ucomp_rolling_flat_plots, wave_regions[w], db, run=run
     ucomp_rolling_flat_plots, wave_regions[w], db, n_days=365L, run=run
 
+    ucomp_rolling_camera_correlation_plots, wave_regions[w], db, run=run
+    ucomp_rolling_camera_correlation_plots, wave_regions[w], db, n_days=90L, run=run
+
     ucomp_rolling_o1focus_plot, wave_regions[w], db, $
                                 n_days=n_rolling_days, run=run
 
