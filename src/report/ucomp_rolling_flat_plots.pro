@@ -1,7 +1,7 @@
 ; docformat = 'rst'
 
 ;+
-; Plot median flat value over the last year.
+; Plot median flat value over the mission or last `n_days` days.
 ;
 ; :Params:
 ;   wave_region : in, required, type=string
@@ -51,7 +51,7 @@ pro ucomp_rolling_flat_plots, wave_region, db, n_days=n_days, run=run
   endelse
 
   if (n_flats eq 0L) then begin
-    mg_log, 'no flat data found', name=run.logger_name, /warn
+    mg_log, 'no %s nm flats found', wave_region, name=run.logger_name, /warn
     goto, done
   endif else begin
     mg_log, '%d %s nm flats found', n_flats, wave_region, $
