@@ -95,6 +95,7 @@ pro ucomp_db_file_insert, files, level, product_type, $
 
             {name: 'median_background', type: '%s'}, $
             {name: 'vcrosstalk_metric', type: '%s'}, $
+            {name: 'camera_correlation', type: '%s'}, $
             {name: 'wind_speed', type: '%s'}, $
             {name: 'wind_direction', type: '%s'}, $
 
@@ -193,6 +194,7 @@ pro ucomp_db_file_insert, files, level, product_type, $
                  ucomp_db_float(file.vcrosstalk_metric, $
                                 valid_range=[0.0, 999.0], $
                                 format='%0.4f'), $
+                 ucomp_db_float(file.camera_correlation, format='%0.4f'), $
                  ucomp_db_float(file.wind_speed, format='%0.3f'), $
                  ucomp_db_float(file.wind_direction, format='%0.3f'), $
                  long(file.wave_region), $

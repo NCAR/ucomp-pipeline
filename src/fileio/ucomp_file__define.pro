@@ -107,6 +107,7 @@ pro ucomp_file::setProperty, demodulated=demodulated, $
                              tcam_bad_dark_frames=tcam_bad_dark_frames, $
                              gbu=gbu, $
                              vcrosstalk_metric=vcrosstalk_metric, $
+                             camera_correlation=camera_correlation, $
                              max_i_sigma=max_i_sigma, $
                              n_extensions=n_extensions, $
                              wavelengths=wavelengths, $
@@ -168,6 +169,7 @@ pro ucomp_file::setProperty, demodulated=demodulated, $
 
   if (n_elements(gbu) gt 0L) then self.gbu or= gbu
   if (n_elements(vcrosstalk_metric) gt 0L) then self.vcrosstalk_metric = vcrosstalk_metric
+  if (n_elements(camera_correlation) gt 0L) then self.camera_correlation = camera_correlation
   if (n_elements(max_i_sigma) gt 0L) then self.max_i_sigma = max_i_sigma
 
   if (n_elements(n_extensions) gt 0L) then self.n_extensions = n_extensions
@@ -270,6 +272,7 @@ pro ucomp_file::getProperty, run=run, $
                              ok=ok, $
                              good=good, $
                              vcrosstalk_metric=vcrosstalk_metric, $
+                             camera_correlation=camera_correlation, $
                              max_i_sigma=max_i_sigma, $
                              wind_speed=wind_speed, $
                              wind_direction=wind_direction, $
@@ -488,6 +491,7 @@ pro ucomp_file::getProperty, run=run, $
   if (arg_present(ok)) then ok = self.quality_bitmask eq 0UL
   if (arg_present(good)) then good = (self.quality_bitmask eq 0UL) && (self.gbu eq 0UL)
   if (arg_present(vcrosstalk_metric)) then vcrosstalk_metric = self.vcrosstalk_metric
+  if (arg_present(camera_correlation)) then camera_correlation = self.camera_correlation
   if (arg_present(max_i_sigma)) then max_i_sigma = self.max_i_sigma
   if (arg_present(wind_speed)) then wind_speed = self.wind_speed
   if (arg_present(wind_direction)) then wind_direction = self.wind_direction
@@ -955,10 +959,11 @@ function ucomp_file::init, raw_filename, run=run
   self.publish = 1B
   self.max_process_level = 3L
 
-  self.median_intensity  = !values.f_nan
-  self.median_background = !values.f_nan
-  self.vcrosstalk_metric = !values.f_nan
-  self.max_i_sigma       = !values.f_nan
+  self.median_intensity   = !values.f_nan
+  self.median_background  = !values.f_nan
+  self.vcrosstalk_metric  = !values.f_nan
+  self.camera_correlation = !values.f_nan
+  self.max_i_sigma        = !values.f_nan
 
   self.rcam_roughness = !values.f_nan
   self.tcam_roughness = !values.f_nan
@@ -1147,12 +1152,13 @@ pro ucomp_file__define
            max_n_rcam_nonlinear_pixels_by_frame : 0UL, $
            max_n_tcam_nonlinear_pixels_by_frame : 0UL, $
 
-           rcam_bad_dark_frames                : 0UL, $
-           tcam_bad_dark_frames                : 0UL, $
+           rcam_bad_dark_frames                 : 0UL, $
+           tcam_bad_dark_frames                 : 0UL, $
 
            gbu                                  : 0UL, $
            processed                            : 0B, $
            vcrosstalk_metric                    : 0.0, $
+           camera_correlation                   : 0.0, $
            max_i_sigma                          : 0.0, $
 
            wind_speed                           : 0.0, $

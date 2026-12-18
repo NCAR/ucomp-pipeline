@@ -524,7 +524,7 @@ pro ucomp_l2_file, filename, thumbnail=thumbnail, run=run
                     /no_abort, message=error_msg
   if (error_msg ne '') then message, error_msg
 
-  header = ext_headers[0]
+  header = center_header
   sxdelpar, header, 'WAVELNG'
 
   delete_keywords = ['DATETYPE', $

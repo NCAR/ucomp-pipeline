@@ -43,6 +43,10 @@ pro ucomp_l1_combine_cameras, file, $
 
   occulter_radius = (file.rcam_geometry.radius + file.tcam_geometry.radius) / 2.0
 
+  ; theoretically, there might be multiple or no center wavelengths
+  center_index = file->get_center_wavelength_indices()
+  if (n_elements(center_index) gt 1L) then center_index = center_index[0]
+
   for e = 0L, n_elements(ext_headers) - 1L do begin
     ; use intensity for each camera for this extension
     rcam = reform(ext_data[*, *, 0, 0, e])
@@ -51,6 +55,9 @@ pro ucomp_l1_combine_cameras, file, $
                                                 difference_median=difference_median, $
                                                 rcam_median=rcam_median, $
                                                 tcam_median=tcam_median)
+    if (n_elements(center_index) gt 0L && e eq center_index) then begin
+      file.camera_correlation = camera_correlation
+    endif
 
     ext_header = ext_headers[e]
 
