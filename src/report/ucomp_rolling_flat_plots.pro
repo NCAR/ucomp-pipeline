@@ -182,7 +182,7 @@ pro ucomp_rolling_flat_plots, wave_region, db, n_days=n_days, run=run
 
   ; save plots image file
   if (n_elements(n_days) gt 0L) then begin
-    if (ndays eq 365L) then begin
+    if (n_days eq 365L) then begin
       timespan_name = 'yearly'
     endif else begin
       timespan_name = string(n_days, format='%dday')
