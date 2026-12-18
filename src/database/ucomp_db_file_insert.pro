@@ -42,7 +42,7 @@ pro ucomp_db_file_insert, files, level, product_type, $
             name=run.logger_name, /info
   endelse
 
-  ; get index for level 1 data files
+  ; get index for the given level data files
   q = 'select * from ucomp_level where level=''%s'''
   level_results = db->query(q, level, status=status)
   if (status ne 0L) then goto, done
