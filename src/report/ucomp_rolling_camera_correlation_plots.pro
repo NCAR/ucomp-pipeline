@@ -21,12 +21,14 @@ pro ucomp_rolling_camera_correlation_plots, wave_region, db, n_days=n_days, run=
   compile_opt strictarr
 
   date_components = long(ucomp_decompose_date(run.date))
-
-  end_date = string(date_components[0], $
-                    date_components[1], $
-                    date_components[2], $
-                    format='%04d-%02d-%02d')
   end_jd = julday(date_components[1], date_components[2], date_components[0], 0, 0, 0)
+
+  ; up to 6 am the next day
+  end_jd += 1.0D + 6.0D / 24.0D
+
+  caldat, end_jd, end_month, end_day, end_year
+  end_date = string(end_year, end_month, end_day, $
+                    format='%04d-%02d-%02d')
 
   ; get product index for L1 files
   q = 'select * from mlso_producttype where producttype=''IQUV'' and description like ''UCoMP%%'';'
@@ -72,7 +74,7 @@ pro ucomp_rolling_camera_correlation_plots, wave_region, db, n_days=n_days, run=
   endif
 
   camera_correlation = data.camera_correlation
-print, camera_correlation
+
   jds = ucomp_dateobs2julday(data.date_obs)
   format = '(C(CYI4.4, "-", CMoI2.2, "-", CDI2.2))'
 
@@ -92,7 +94,7 @@ print, camera_correlation
   tvlct, 0, 0, 0, 0
   tvlct, 255, 255, 255, 1
   tvlct, 255, 0, 0, 2
-  tvlct, 0, 0, 255, 3
+  tvlct, 100, 100, 255, 3
   tvlct, r, g, b, /get
 
   axis_color       = 0
@@ -101,7 +103,7 @@ print, camera_correlation
   plot_color       = 3
 
   psym             = 6
-  symsize          = 0.5
+  symsize          = 0.25
 
   charsize = 0.9
 
