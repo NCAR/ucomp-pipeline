@@ -46,11 +46,13 @@ pro ucomp_daily_camera_correlation_plot, wave_region, obsday_index, db, run=run
   tvlct, 0, 0, 0, 0
   tvlct, 255, 255, 255, 1
   tvlct, 255, 0, 0, 2
+  tvlct, 100, 100, 255, 3
   tvlct, r, g, b, /get
 
   color            = 0
   background_color = 1
   clip_color       = 2
+  plot_color       = 3
 
   charsize         = 0.9
   psym             = 6
@@ -61,13 +63,19 @@ pro ucomp_daily_camera_correlation_plot, wave_region, obsday_index, db, run=run
 
   camera_correlation_range = [0.0, 1.0]
 
-  mg_range_plot, [hours], [data.camera_correlation], $
+  mg_range_plot, [hours], [data.camera_correlation], /nodata, $
                  title=string(wave_region, pdate, format='%s nm Camera correlation for %s'), $
                  xtitle='Hours [UT]', ytitle='Camera correlation', $
                  xrange=time_range, xtickformat='ucomp_hours_format', $
                  /ynozero, ystyle=1, yrange=camera_correlation_range, yticks=5, $
                  background=background_color, color=color, charsize=charsize, $
                  clip_thick=2.0, clip_color=clip_color, psym=6, symsize=symsize
+  mg_range_oplot, [hours], $
+                  camera_correlation_range[0] > [data.camera_correlation] < camera_correlation_range[1], $
+                  psym=psym, symsize=symsize, $
+                  linestyle=0, color=plot_color, $
+                  clip_color=clip_color, clip_psym=7, clip_symsize=1.0
+
 
   ; save plots image file
   output_filename = filepath(string(run.date, wave_region, $
