@@ -183,6 +183,7 @@ pro ucomp_db_update, run=run
     endfor
 
     ucomp_daily_o1focus_plot, wave_regions[w], obsday_index, db, run=run
+    ucomp_daily_camera_correlation_plot, wave_regions[w], obsday_index, db, run=run
     ucomp_daily_eccentricity_plot, wave_regions[w], obsday_index, db, run=run
   endfor
 
