@@ -34,9 +34,12 @@ try:
 
     try:
         import rich
+        from rich.console import Console
         rich_requirements = True
+        console = None
     except ModuleNotFoundError as e:
         rich_requirements = False
+        console = None
 
     try:
         from astropy.io import fits
@@ -791,16 +794,32 @@ def filter_file(logfile, level_index, follow, tail=None):
             print(line)
 
 
+def initialize_rich():
+    global console
+    if console is None:
+        console = Console(highlight=False)
+
+
 def print_bold(text):
     if rich_requirements:
-        rich.print("[bold magenta]" + text + "[/]")
+        initialize_rich()
+        console.print("[bold magenta]" + text + "[/]")
     else:
         print(text)
 
 
 def print_warning(text):
     if rich_requirements:
-        rich.print("[bold orange1]" + text + "[/]")
+        initialize_rich()
+        console.print("[bold orange1]" + text + "[/]")
+    else:
+        print(text)
+
+
+def print_done(text):
+    if rich_requirements:
+        initialize_rich()
+        console.print("[green3]" + text + "[/]", highlight=False)
     else:
         print(text)
 
@@ -1267,8 +1286,26 @@ def scoreboard(args):
 
     host, user, password, port, database = get_login(args.flags, args.parser.error)
 
-    # ucomp_process query
-    q = 'select process_id, mlso_numfiles.obs_day, status, date_processed, ucomp_process.hostname, ucomp_sw.sw_version from ucomp_process inner join mlso_numfiles on obsday_id=mlso_numfiles.day_id inner join ucomp_sw on ucomp_sw_id=ucomp_sw.sw_id where status != "processed" order by mlso_numfiles.obs_day;'
+    now = datetime.datetime.now()
+
+    if args.since is None:
+        q = '''
+            select process_id, mlso_numfiles.obs_day, status, date_processed, ucomp_process.hostname, ucomp_sw.sw_version
+            from ucomp_process
+            inner join mlso_numfiles on obsday_id=mlso_numfiles.day_id inner join ucomp_sw on ucomp_sw_id=ucomp_sw.sw_id
+            where status != "processed"
+            order by mlso_numfiles.obs_day;
+    '''
+    else:
+        cutoff = (now - datetime.timedelta(minutes=args.since)).strftime("%Y-%m-%dT%H:%M:%S")
+        q = f'''
+            select process_id, mlso_numfiles.obs_day, status, date_processed, ucomp_process.hostname, ucomp_sw.sw_version
+            from ucomp_process
+            inner join mlso_numfiles on obsday_id=mlso_numfiles.day_id inner join ucomp_sw on ucomp_sw_id=ucomp_sw.sw_id
+            where status != "processed" or date_processed > "{cutoff}"
+            order by mlso_numfiles.obs_day;
+            '''
+
     try:
         connection = mysql.connector.connect(host=host, user=user, password=password, database=database)
         cursor = connection.cursor()
@@ -1280,8 +1317,6 @@ def scoreboard(args):
         cursor.close()
         connection.close()
 
-    now = datetime.datetime.now()
-
     # display results
     very_long = datetime.timedelta(hours=6)
     for r in results:
@@ -1289,9 +1324,16 @@ def scoreboard(args):
         obs_day = obs_day.strftime("%Y-%m-%d")
         running_time = now - date_processed
         running_time_str = format_timedelta(running_time)
+        if status != "processing":
+            running_time_str = f"{running_time_str} ago"
+        else:
+            running_time_str = f"{running_time_str}..."
         status_line = f"{process_id:5d}  {obs_day:10s}  {status:10s}  {version:8s}  {hostname:21}  {running_time_str}"
         if status == "crashed":
             print_bold(status_line)
+        elif status == "processed":
+            status_line += f" "
+            print_done(status_line)
         else:
             if running_time > very_long:
                 print_warning(status_line)
@@ -1728,6 +1770,12 @@ if __name__ == "__main__":
         help="display state of reprocessing")
     scoreboard_parser.add_argument("-f", "--flags", type=str, help=flags_help,
         default="latest")
+    scoreboard_parser.add_argument(
+        "--since",
+        type=int,
+        metavar="MIN",
+        default=None,
+        help="show all processes still processing and completed within MIN minutes ")
     scoreboard_parser.set_defaults(func=scoreboard, parser=scoreboard_parser)
 
     distort_parser = subparsers.add_parser("distort",
