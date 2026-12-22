@@ -27,8 +27,7 @@ pro ucomp_db_set_process, process_state, obsday_id, db, $
   sw_id = ucomp_db_sw_insert(db, status=status, logger_name=logger_name)
   hostname = mg_hostname()
   iso_format = '(C(CYI, "-", CMOI02, "-", CDI02, "T", CHI02, ":", CMI02, ":", CSI02))'
-  now = string(systime(/julian), $
-               format=iso_format)
+  now = string(systime(/julian), format=iso_format)
 
   q = 'select process_id from ucomp_process where obsday_id=%d limit 1;'
   processes = db->query(q, obsday_id, status=status, count=n_processes)
