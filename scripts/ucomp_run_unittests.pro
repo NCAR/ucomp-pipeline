@@ -14,7 +14,7 @@
 pro ucomp_run_unittests, filename, tests=tests
   compile_opt strictarr
 
-  _tests = n_elements(tests) gt 0L ? test : 'ucomp_uts'
+  _tests = n_elements(tests) gt 0L ? tests : 'ucomp_uts'
 
   mgunit, _tests, filename=filename, html=n_elements(filename) gt 0L, $
           ntest=ntest, npass=npass, nfail=nfail, nskip=nskip, $
