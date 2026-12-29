@@ -40,8 +40,18 @@ function ucomp_quality_dark_values, file, $
   rcam_nuc = strlowcase((rcam_nuc.replace(' + ', '+')).replace(' ', '-'))
   tcam_nuc = strlowcase((tcam_nuc.replace(' + ', '+')).replace(' ', '-'))
 
-  quality_rcam_dark_range = run->epoch('quality_rcam_dark_' + rcam_nuc + '_range')
-  quality_tcam_dark_range = run->epoch('quality_tcam_dark_' + tcam_nuc + '_range')
+  quality_rcam_dark_range = run->epoch('quality_rcam_dark_' + rcam_nuc + '_range', found=rcam_found)
+  quality_tcam_dark_range = run->epoch('quality_tcam_dark_' + tcam_nuc + '_range', found=tcam_found)
+
+  if (~rcam_found) then begin
+    mg_log, 'no quality dark values for RCAM with NUC=%s', rcam_nuc, $
+            name=run.logger_name, /warn
+  endif
+  if (~tcam_found) then begin
+    mg_log, 'no quality dark values for TCAM with NUC=%s', tcam_nuc, $
+            name=run.logger_name, /warn
+  endif
+  if (~rcam_found || ~tcam_found) then return, 0UL
 
   dims = size(ext_data, /dimensions)
 
