@@ -865,3 +865,4 @@
 - write invalid files catalog file
 - check dark median values by frame, marking out frames with too high medians
 - record camera correlation in database and make engineering plots
+- update difference from median GBU test
