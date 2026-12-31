@@ -2,7 +2,7 @@
 
 ;+
 ; Check the files of the wave region against the median of the files from the
-; same program.
+; same program.  Issue #391 describes reasoning for this GBU test.
 ;
 ; :Params:
 ;   wave_region : in, required, type=string
@@ -104,10 +104,8 @@ pro ucomp_l1_check_gbu_median_diff, wave_region, run=run
                             median_averaged_data=median_data, $
                             sigma_data=sigma_data, $
                             min_sigma_files=1, $
-                            ; mean_averaged_background=mean_background, $
-                            ; median_averaged_background=median_background, $
-                            ; sigma_background=sigma_background, $
                             logger_name=run.logger_name, $
+                            ; this will mask any values < threshold with NaNs
                             min_threshold=run->line(wave_region, $
                                                     'gbu_min_mask_for_stddev_diff'), $
                             run=run
@@ -120,10 +118,15 @@ pro ucomp_l1_check_gbu_median_diff, wave_region, run=run
     endif
 
     dims = size(mean_data, /dimensions)
-    mask = ucomp_annulus(1.1 * median_radius, 1.5 * median_radius, dimensions=dims)
-    mask *= ucomp_post_mask(dims, median_post_angle, post_width=60.0)
+    geometry_mask = ucomp_annulus(1.1 * median_radius, $
+                                  1.5 * median_radius, $
+                                  dimensions=dims)
+    geometry_mask *= ucomp_post_mask(dims, median_post_angle, post_width=60.0)
+    outside_indices = where(geometry_mask eq 0B, /null)
 
-    ; for *every* file, compute its number of standard deviations from the median
+    ; for *every* file, compute the number of standard deviations from the
+    ; median for I for each reference wavelength -- the GBU compares the max of
+    ; these standard deviations to a threshold value
     for f = 0L, n_files - 1L do begin
       if (~program_files[f].wrote_l1) then continue
 
@@ -138,13 +141,9 @@ pro ucomp_l1_check_gbu_median_diff, wave_region, run=run
                           primary_header=primary_header, $
                           ext_data=ext_data, $
                           ext_headers=ext_headers, $
-                          ; background_data=background_data, $
-                          ; background_headers=background_headers, $
                           n_wavelengths=n_wavelengths
 
       unique_wavelengths = program_files[f].unique_wavelengths
-      dims = size(ext_data, /dimensions)
-      sigma = fltarr(dims[2], dims[3]) + !values.f_nan
 
       blue_reference_wavelength = run->line(wave_region, $
                                             'blue_reference_wavelength', $
@@ -162,48 +161,39 @@ pro ucomp_l1_check_gbu_median_diff, wave_region, run=run
                                   center_index=center_index, $
                                   red_index=red_index
 
-      ; do like in CoMP now:
-      ;   - only for I (I = (I_center + I_red + I_blue) / 2?)
-      ;   - form diff = image - median(good_images)
-      ;   - if stddev(diff) > 2.5, the file is bad
+      reference_indices = [blue_index, center_index, red_index]
+      n_reference = n_elements(reference_indices)
+      reference_intensities = reform(ext_data[*, *, 0, reference_indices])
+      dims = size(reference_intensities, /dimensions)
 
-      intensity = total(ext_data[*, *, 0, [blue_index, center_index, red_index]], 4, /preserve_type) / 2.0
-      diff = intensity - median_data[*, *, 0]
+      ; copy median intensity n_reference number of times
+      median_intensity = reform(median_data[*, *, 0])
+      median_intensity = rebin(reform(median_intensity, $
+                                      dims[0], dims[1], 1L), $
+                               dims[0], dims[1], n_reference)
 
-      ; check I
-      program_files[f].max_i_sigma = stddev(diff, /nan)
+      diff = reference_intensities - median_intensity
+
+      diff[outside_indices] = !values.f_nan
+
+      ; combine dimensions 1 and 2, so we can do the standard deviation over
+      ; them both at once
+      sigma = stddev(reform(diff, dims[0] * dims[1], dims[2]), /nan, dimension=1)
+
+      ; store the maximum standard deviation value found from the difference
+      ; from the reference intensities
+      program_files[f].max_i_sigma = max(sigma, /nan)
 
       ; skip checking the median diff GBU test for this file if it is turned
       ; off, but only after calculating the max_i_sigma so that it can be
-      ; reported in the gbu.log file
+      ; reported in the GBU log file
       if (~gbu_mask[gbu_median_diff_indices[0]]) then continue
 
       if (program_files[f].max_i_sigma gt run->line(wave_region, 'gbu_max_stddev_i')) then begin
         program_files[f].gbu = gbu_median_diff_mask
       endif
-
-      ; do not check Q and V now
-
-      ; do not check V
-
-      ; check background
-;       background_percent_diff = 100.0 * (program_files[f].median_background -  program_median_background) $
-;                                   / program_median_background
-; 
-;       mg_log, 'background %% diff: %0.1f %%', $
-;               background_percent_diff, $
-;               name=run.logger_name, /debug
-;       mg_log, 'max background %% diff: %0.1f%% (threshold: %0.1f %%)', $
-;               max(background_percent_diff), $
-;               run->line(wave_region, 'gbu_max_background_increase'), $
-;               name=run.logger_name, /debug
-
-      ; not performing this check right now, but writing % diff in logs
-      ; if (max(background_percent_diff) gt run->line(wave_region, 'gbu_max_background_increase')) then begin
-      ;   program_files[f].gbu = gbu_background_diff_mask
-      ; endif
-    endfor
-  endfor
+    endfor   ; loop through files in a program
+  endfor   ; loop through programs
 
   done:
   mg_log, 'done', name=run.logger_name, /info
