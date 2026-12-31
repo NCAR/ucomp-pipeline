@@ -74,7 +74,7 @@ pro ucomp_gauss_fit, all_intensities, $
   fit_chisq = fltarr(nx, ny) + !values.f_nan
   fit_sigma = fltarr(nx, ny, _n_terms) + !values.f_nan
 
-  mask_indices = where(mask gt 0, n_mask_indices)
+  mask_indices = where(_mask gt 0, n_mask_indices)
   if (n_mask_indices eq 0L) then goto, done
 
   estimates = [[estimates_peak_intensity[mask_indices]], $
