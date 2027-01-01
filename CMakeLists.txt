@@ -74,12 +74,8 @@ message(STATUS "git branch   = ${GIT_BRANCH}")
 message(STATUS "git version  = ${GIT_VERSION}")
 message(STATUS "git revision = ${GIT_REVISION}")
 
-if (${APPLE})
-  find_package(Python3 COMPONENTS Interpreter Development
-               HINTS ${Python3_ROOT_DIR})
-else()
-  find_package(Python3 COMPONENTS Interpreter Development)
-endif()
+# set Python3_ROOT_DIR to choose a specific Python installation
+find_package(Python3 COMPONENTS Interpreter Development)
 
 include(${CMAKE_SOURCE_DIR}/cmake/GetDate.cmake)
 LONG_TODAY(ucomp_pipeline_BUILD_DATE)

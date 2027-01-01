@@ -14,11 +14,9 @@ IDL_ROOT_DIR=/Applications/NV5/idl90
 PYTHON3_ROOT_DIR=/Users/mgalloy/anaconda3
 
 cmake \
-  -DCMAKE_INSTALL_PREFIX:PATH=~/software/ucomp-pipeline${FLAGS} \
-  -DCONFIG_DIR:PATH=/home/mgalloy/projects/ucomp-config \
+  -DCMAKE_INSTALL_PREFIX:PATH=/Users/mgalloy/software/ucomp-pipeline${FLAGS} \
+  -DCONFIG_DIR:PATH=/Users/mgalloy/projects/ucomp-config \
   -DIDL_ROOT_DIR:PATH=${IDL_ROOT_DIR} \
   -DPython3_ROOT_DIR:PATH=${PYTHON3_ROOT_DIR} \
-  -DPython3_DIR:PATH=${PYTHON3_ROOT_DIR} \
-  -DPython3_EXECUTABLE:PATH=${PYTHON3_ROOT_DIR}/bin/python \
   -DIDL_ROOT_DIR:PATH=${IDL_ROOT_DIR} \
   ..
